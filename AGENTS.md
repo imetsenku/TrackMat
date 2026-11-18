@@ -1,10 +1,10 @@
 # Learning Materials (Try)
 
-Local-only Android app for storing **assignments** and **activities**. Package `com.example.atry`, single Gradle module `:app`.
+Local-only Android app for storing learning materials. Package `com.example.atry`, single Gradle module `:app`.
 
 ## Product
 
-Each material has title, `MaterialType` (`ASSIGNMENT` | `ACTIVITY`), notes, and due date (`Long` epoch ms). Optional attachments live on-device.
+Each material has title, `MaterialType` (`ASSIGNMENT` | `ACTIVITY` | `EXERCISE` | `PROJECT` | `CUSTOM`), optional `customTypeName` (required when type is `CUSTOM`), notes, and due date (`Long` epoch ms). Optional attachments live on-device.
 
 **design.md** — product and architecture design. Read and update it when changing UX, persistence, navigation, or attachment policy.
 
@@ -26,7 +26,7 @@ Version catalog: `gradle/libs.versions.toml`. SDK path is `local.properties` (gi
 
 MVVM. `LearningMaterialViewModel` is the UI state owner; construct it with `LearningMaterialViewModel.Factory` (Room + `AttachmentStorage`).
 
-- **Room** `learning_material_database` v2: `LearningMaterial`, `MaterialAttachment` (FK cascade). Keep `MIGRATION_1_2` when bumping schema.
+- **Room** `learning_material_database` v3: `LearningMaterial`, `MaterialAttachment` (FK cascade). Keep `MIGRATION_1_2` and `MIGRATION_2_3` when bumping schema.
 - **Repository** is the only path to DAO + files. Delete material deletes attachment files then the row.
 - **Navigation 3** keys in `ui/navigation/Routes.kt`: dashboard → details → add/edit. `AppNavigation` uses list-detail adaptive scenes.
 - **Filter** is ViewModel-side (`FilterType`), not a Room query.

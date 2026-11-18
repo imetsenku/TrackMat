@@ -35,8 +35,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.intl.Locale as ComposeLocale
 import androidx.compose.ui.unit.dp
-import com.example.atry.data.MaterialType
+import com.example.atry.data.displayLabel
 import com.example.atry.ui.LearningMaterialViewModel
+import com.example.atry.ui.badgeContainerColor
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -92,7 +93,7 @@ fun DetailsScreen(
             val material = currentMaterial!!
             val composeLocale = ComposeLocale.current
             val dateFormat = remember(composeLocale) {
-                SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
+                SimpleDateFormat("MMM dd, yyyy, h:mm a", Locale.getDefault())
             }
             val formattedDate = dateFormat.format(Date(material.dueDate))
 
@@ -110,13 +111,10 @@ fun DetailsScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Badge(
-                        containerColor = if (material.type == MaterialType.ASSIGNMENT)
-                            MaterialTheme.colorScheme.primaryContainer
-                        else
-                            MaterialTheme.colorScheme.secondaryContainer
+                        containerColor = material.type.badgeContainerColor()
                     ) {
                         Text(
-                            text = material.type.name,
+                            text = material.type.displayLabel(material.customTypeName),
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                         )
                     }

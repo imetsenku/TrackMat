@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Learning Materials — Trello-style prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --action: #0c66e4;
+      --action-pressed: #0055cc;
+      --action-tint: #e9f2ff;
+      --board: #0079bf;
+      --card: #ffffff;
+      --list: #f1f2f4;
+      --sunken: #ebecf0;
+      --divider: #dfe1e6;
+      --border: #c1c7d0;
+      --text: #172b4d;
+      --text-2: #5e6c84;
+      --text-3: #8993a4;
+      --label-green: #4bce97;
+      --label-yellow: #f5cd47;
+      --label-orange: #fea362;
+      --label-red: #f87168;
+      --label-purple: #9f8fef;
+      --label-blue: #579dff;
+      --success: #1f845a;
+      --due-soon: #b65c02;
+      --overdue: #c9372c;
+      --shadow-navy: #091e42;
+      --r-card: 8px;
+      --r-list: 12px;
+      --r-sheet: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: Inter, Roboto, system-ui, "Segoe UI", sans-serif;
+      background: var(--list);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 48px;
+    }
+
+    .page-intro { max-width: 920px; width: 100%; margin-bottom: 28px; }
+    .page-intro h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      line-height: 29px;
+    }
+    .page-intro p { margin: 0; color: var(--text-2); font-size: 15px; line-height: 22px; }
+    .page-intro code {
+      font-size: 13px;
+      background: var(--card);
+      border: 1px solid var(--divider);
+      border-radius: 4px;
+      padding: 1px 6px;
+    }
+
+    .phones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      justify-content: center;
+    }
+    .phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .phone-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--text-2);
+    }
+
+    .phone {
+      width: 390px;
+      height: 780px;
+      background: var(--list);
+      border-radius: 36px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 1px rgba(9, 30, 66, 0.08), 0 8px 24px rgba(9, 30, 66, 0.16);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 28px 8px;
+      font-size: 14px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .status-bar.on-board { background: var(--board); color: #fff; }
+    .status-bar.on-list { background: var(--list); color: var(--text); }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px 12px;
+      flex-shrink: 0;
+      min-height: 44px;
+    }
+    .top-bar.on-board { background: var(--board); color: #fff; }
+    .top-bar.on-list {
+      background: var(--card);
+      color: var(--text);
+      border-bottom: 1px solid var(--divider);
+    }
+    .top-bar h2 {
+      flex: 1;
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      line-height: 24px;
+    }
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: transparent;
+      border-radius: var(--r-card);
+      cursor: pointer;
+      color: inherit;
+      display: grid;
+      place-items: center;
+    }
+    .icon-btn:active { background: rgba(255, 255, 255, 0.16); }
+    .top-bar.on-list .icon-btn:active { background: var(--sunken); }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: var(--r-card);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font: 600 12px/14px Inter, sans-serif;
+      cursor: pointer;
+    }
+    .text-action {
+      border: 0;
+      background: transparent;
+      color: var(--action);
+      font: 600 16px/20px Inter, sans-serif;
+      padding: 8px 10px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .text-action:active { color: var(--action-pressed); }
+
+    .scroll { flex: 1; overflow-y: auto; padding: 8px; }
+    .scroll::-webkit-scrollbar { width: 0; }
+    .scroll.pad { padding: 16px; }
+
+    .card {
+      display: block;
+      width: 100%;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      background: var(--card);
+      border: 0;
+      border-radius: var(--r-card);
+      padding: 8px 12px;
+      margin: 0 8px 8px;
+      width: calc(100% - 16px);
+      cursor: pointer;
+      box-shadow: 0 1px 1px rgba(9, 30, 66, 0.25);
+    }
+    .card:active {
+      transform: scale(1.03);
+      box-shadow: 0 12px 24px rgba(9, 30, 66, 0.28);
+    }
+    .labels { display: flex; gap: 4px; margin-bottom: 8px; }
+    .label-bar {
+      width: 36px;
+      height: 8px;
+      border-radius: 4px;
+    }
+    .label-bar.assignment { background: var(--label-red); }
+    .label-bar.activity { background: var(--label-green); }
+    .label-bar.exercise { background: var(--label-yellow); }
+    .label-bar.project { background: var(--label-blue); }
+    .label-bar.custom { background: var(--label-purple); }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 20px;
+      color: var(--text);
+    }
+    .card-meta {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 14px;
+      color: var(--text-2);
+    }
+    .due { color: var(--due-soon); display: inline-flex; align-items: center; gap: 4px; }
+    .card-meta .spacer { flex: 1; }
+
+    .empty {
+      margin: 48px 16px 0;
+      padding: 32px 16px;
+      text-align: center;
+      color: var(--text-2);
+      font-size: 15px;
+      line-height: 22px;
+      background: var(--sunken);
+      border-radius: var(--r-list);
+    }
+
+    .fab {
+      position: absolute;
+      right: 20px;
+      bottom: 24px;
+      width: 56px;
+      height: 56px;
+      border: 0;
+      border-radius: var(--r-card);
+      background: var(--action);
+      color: #fff;
+      font-size: 28px;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(9, 30, 66, 0.28);
+    }
+    .fab:active { background: var(--action-pressed); }
+
+    .details-title {
+      margin: 0 0 12px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      line-height: 29px;
+    }
+    .details-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .type-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--sunken);
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .section-label {
+      margin: 0 0 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--text-2);
+    }
+    .notes {
+      margin: 0 0 20px;
+      font-size: 15px;
+      line-height: 22px;
+      color: var(--text);
+    }
+    .attach {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border-radius: var(--r-card);
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 1px rgba(9, 30, 66, 0.25);
+    }
+    .attach-thumb {
+      width: 40px;
+      height: 32px;
+      border-radius: 4px;
+      background: var(--label-blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .attach-thumb.pdf { background: var(--label-red); }
+    .attach-name { font-size: 15px; font-weight: 600; }
+    .attach-meta { font-size: 11px; color: var(--text-3); }
+    .attach-remove {
+      margin-left: auto;
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--text-2);
+      margin-bottom: 8px;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid transparent;
+      border-radius: var(--r-card);
+      padding: 10px 8px;
+      font: 400 15px/21px Inter, sans-serif;
+      box-shadow: 0 1px 1px rgba(9, 30, 66, 0.16);
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      outline: none;
+      border-color: var(--action);
+    }
+    .field textarea { min-height: 140px; resize: none; }
+    .due-card {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 0;
+      border-radius: var(--r-card);
+      padding: 12px;
+      font: inherit;
+      cursor: pointer;
+      box-shadow: 0 1px 1px rgba(9, 30, 66, 0.16);
+    }
+    .btn-utility {
+      width: 100%;
+      height: 36px;
+      background: var(--action);
+      color: #fff;
+      border: 0;
+      border-radius: var(--r-card);
+      font: 600 16px/20px Inter, sans-serif;
+      cursor: pointer;
+    }
+    .btn-utility.ghost {
+      background: var(--card);
+      color: var(--text-2);
+      box-shadow: 0 1px 1px rgba(9, 30, 66, 0.16);
+    }
+    .btn-delete {
+      width: 100%;
+      margin-top: 8px;
+      height: 44px;
+      background: var(--overdue);
+      color: #fff;
+      border: 0;
+      border-radius: var(--r-card);
+      font: 600 16px/20px Inter, sans-serif;
+      cursor: pointer;
+    }
+
+    .menu {
+      position: absolute;
+      top: 92px;
+      right: 12px;
+      background: var(--card);
+      border-radius: var(--r-list);
+      box-shadow: 0 8px 24px rgba(9, 30, 66, 0.24);
+      padding: 8px;
+      min-width: 180px;
+      z-index: 4;
+    }
+    .menu button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 4px;
+      font: 400 15px/20px Inter, sans-serif;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .menu button.active { background: var(--action-tint); color: var(--action); font-weight: 600; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="page-intro">
+    <h1>Learning Materials — Trello visual prototype</h1>
+    <p>
+      Tokens from <code>ui/DESIGN-android.md</code> on this app’s screens (not a kanban rebuild).
+      Type uses Trello label bars. Action blue is the only CTA. Open this file in a browser.
+    </p>
+  </header>
+
+  <div class="phones">
+    <div class="phone-wrap">
+      <div class="phone-label">Interactive</div>
+      <div class="phone" id="app">
+        <section id="screen-dashboard">
+          <div class="status-bar on-board"><span>9:41</span><span>●●●  LTE  100%</span></div>
+          <div class="top-bar on-board">
+            <h2>Learning Materials</h2>
+            <button class="filter-chip" type="button" onclick="toggleMenu()">Filter</button>
+            <button class="icon-btn" type="button" aria-label="More">⋯</button>
+          </div>
+          <div class="menu hidden" id="filter-menu"></div>
+          <div class="scroll">
+            <div id="list"></div>
+            <div class="empty hidden" id="empty">No materials found</div>
+          </div>
+          <button class="fab" type="button" onclick="showAdd()" aria-label="Add Material">+</button>
+        </section>
+
+        <section id="screen-details" class="hidden">
+          <div class="status-bar on-list"><span>9:41</span><span>●●●  LTE  100%</span></div>
+          <div class="top-bar on-list">
+            <button class="icon-btn" type="button" onclick="showDashboard()" aria-label="Back">←</button>
+            <h2>Material Details</h2>
+            <button class="icon-btn" type="button" onclick="showEdit()" aria-label="Edit">✎</button>
+          </div>
+          <div class="scroll pad" id="details-body"></div>
+        </section>
+
+        <section id="screen-edit" class="hidden">
+          <div class="status-bar on-list"><span>9:41</span><span>●●●  LTE  100%</span></div>
+          <div class="top-bar on-list">
+            <button class="icon-btn" type="button" onclick="backFromEdit()" aria-label="Back">←</button>
+            <h2 id="edit-title">Add Material</h2>
+            <button class="text-action" type="button" onclick="showDashboard()">Save</button>
+          </div>
+          <div class="scroll pad" id="edit-body"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="phone-wrap">
+      <div class="phone-label">Empty dashboard</div>
+      <div class="phone">
+        <div class="status-bar on-board"><span>9:41</span><span>●●●  LTE  100%</span></div>
+        <div class="top-bar on-board">
+          <h2>Learning Materials</h2>
+          <button class="filter-chip" type="button">Filter</button>
+        </div>
+        <div class="scroll">
+          <div class="empty">No materials found</div>
+        </div>
+        <button class="fab" type="button" aria-hidden="true">+</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FILTERS = ["All", "Assignment", "Activity", "Exercise", "Project", "Custom"];
+    const MATERIALS = [
+      { id: 1, title: "Week 6 lab report", type: "assignment", label: "Assignment", due: "Nov 21, 11:59 PM", notes: "Include method, results, and the circuit photo from lab. Submit PDF plus the spreadsheet.", attachments: [{ name: "lab-brief.pdf", meta: "PDF · 1.2 MB", kind: "pdf" }] },
+      { id: 2, title: "Group poster session", type: "activity", label: "Activity", due: "Nov 24, 2:00 PM", notes: "Bring printed A2 poster. Stand with group from 2–4pm.", attachments: [] },
+      { id: 3, title: "Chapter 4 exercises", type: "exercise", label: "Exercise", due: "Nov 19, 9:00 AM", notes: "Problems 4.1–4.8. Skip 4.6.", attachments: [{ name: "ch4-worksheet.docx", meta: "DOCX · 240 KB", kind: "doc" }] },
+      { id: 4, title: "Capstone prototype", type: "project", label: "Project", due: "Dec 12, 5:00 PM", notes: "Local-only Android app. Demo on device, no cloud.", attachments: [{ name: "demo-walkthrough.mp4", meta: "MP4 · 18 MB", kind: "doc" }, { name: "wireframe.png", meta: "PNG · 420 KB", kind: "doc" }] },
+      { id: 5, title: "Quiz — binary trees", type: "custom", label: "Quiz", due: "Nov 20, 8:00 AM", notes: "Closed notes. Recursion + traversal traces.", attachments: [] }
+    ];
+
+    let filter = "All";
+    let current = MATERIALS[0];
+    let editing = false;
+    let menuOpen = false;
+
+    function screens(name) {
+      ["dashboard", "details", "edit"].forEach((id) => {
+        document.getElementById("screen-" + id).classList.toggle("hidden", id !== name);
+      });
+      menuOpen = false;
+      document.getElementById("filter-menu").classList.add("hidden");
+    }
+
+    function renderMenu() {
+      document.getElementById("filter-menu").innerHTML = FILTERS.map((f) =>
+        `<button type="button" class="${f === filter ? "active" : ""}" onclick="setFilter('${f}')">${f}${f === filter ? " (Active)" : ""}</button>`
+      ).join("");
+    }
+
+    function visible() {
+      if (filter === "All") return MATERIALS;
+      if (filter === "Custom") return MATERIALS.filter((m) => m.type === "custom");
+      return MATERIALS.filter((m) => m.label === filter);
+    }
+
+    function renderList() {
+      const items = visible();
+      document.getElementById("empty").classList.toggle("hidden", items.length > 0);
+      document.getElementById("list").innerHTML = items.map((m) => `
+        <button class="card" type="button" onclick="openDetails(${m.id})">
+          <div class="labels"><span class="label-bar ${m.type}"></span></div>
+          <p class="card-title">${m.title}</p>
+          <div class="card-meta">
+            <span class="due">◷ ${m.due}</span>
+            <span class="spacer"></span>
+            ${m.attachments.length ? `<span>📎 ${m.attachments.length}</span>` : ""}
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function renderDetails() {
+      const m = current;
+      document.getElementById("details-body").innerHTML = `
+        <h3 class="details-title">${m.title}</h3>
+        <div class="details-row">
+          <span class="type-chip"><span class="label-bar ${m.type}"></span>${m.label}</span>
+          <span class="due">Due: ${m.due}</span>
+        </div>
+        <p class="section-label">Notes</p>
+        <p class="notes">${m.notes}</p>
+        ${m.attachments.length ? `<p class="section-label">Attachments</p>` + m.attachments.map((a) => `
+          <div class="attach">
+            <div class="attach-thumb ${a.kind}">${a.kind === "pdf" ? "PDF" : "FILE"}</div>
+            <div>
+              <div class="attach-name">${a.name}</div>
+              <div class="attach-meta">${a.meta}</div>
+            </div>
+          </div>`).join("") : ""}
+      `;
+    }
+
+    function renderEdit(isNew) {
+      editing = !isNew;
+      const m = isNew
+        ? { title: "", type: "assignment", label: "Assignment", due: "Nov 19, 2026, 10:23 PM", notes: "", attachments: [] }
+        : current;
+      document.getElementById("edit-title").textContent = isNew ? "Add Material" : "Edit Material";
+      document.getElementById("edit-body").innerHTML = `
+        <div class="field">
+          <label>Title</label>
+          <input type="text" value="${m.title}" placeholder="Title" />
+        </div>
+        <div class="field">
+          <label>Material Type</label>
+          <select>
+            <option ${m.type === "assignment" ? "selected" : ""}>Assignment</option>
+            <option ${m.type === "activity" ? "selected" : ""}>Activity</option>
+            <option ${m.type === "exercise" ? "selected" : ""}>Exercise</option>
+            <option ${m.type === "project" ? "selected" : ""}>Project</option>
+            <option ${m.type === "custom" ? "selected" : ""}>Custom Material Type</option>
+          </select>
+        </div>
+        ${m.type === "custom" ? `<div class="field"><label>Custom type</label><input type="text" value="${m.label}" /></div>` : ""}
+        <div class="field">
+          <button class="due-card" type="button">
+            <span>Due Date</span>
+            <span class="due">${m.due}</span>
+          </button>
+        </div>
+        <div class="field">
+          <label>Attachments</label>
+          <button class="btn-utility ghost" type="button">+ Add files</button>
+        </div>
+        ${m.attachments.map((a) => `
+          <div class="attach">
+            <div class="attach-thumb ${a.kind}">${a.kind === "pdf" ? "PDF" : "FILE"}</div>
+            <div>
+              <div class="attach-name">${a.name}</div>
+              <div class="attach-meta">${a.meta}</div>
+            </div>
+            <button class="attach-remove" type="button" aria-label="Remove">×</button>
+          </div>`).join("")}
+        <div class="field">
+          <label>Notes</label>
+          <textarea>${m.notes}</textarea>
+        </div>
+        ${isNew ? "" : `<button class="btn-delete" type="button">Delete Material</button>`}
+      `;
+    }
+
+    function toggleMenu() {
+      menuOpen = !menuOpen;
+      const el = document.getElementById("filter-menu");
+      el.classList.toggle("hidden", !menuOpen);
+      if (menuOpen) renderMenu();
+    }
+    function setFilter(f) {
+      filter = f;
+      menuOpen = false;
+      document.getElementById("filter-menu").classList.add("hidden");
+      renderList();
+    }
+    function openDetails(id) {
+      current = MATERIALS.find((m) => m.id === id);
+      renderDetails();
+      screens("details");
+    }
+    function showDashboard() { screens("dashboard"); }
+    function showAdd() { renderEdit(true); screens("edit"); }
+    function showEdit() { renderEdit(false); screens("edit"); }
+    function backFromEdit() { screens(editing ? "details" : "dashboard"); }
+
+    renderList();
+  </script>
+</body>
+</html>

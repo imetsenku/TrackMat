@@ -5,7 +5,23 @@ import androidx.room.PrimaryKey
 
 enum class MaterialType {
     ASSIGNMENT,
-    ACTIVITY
+    ACTIVITY,
+    EXERCISE,
+    PROJECT,
+    CUSTOM
+}
+
+fun MaterialType.menuLabel(): String = when (this) {
+    MaterialType.ASSIGNMENT -> "Assignment"
+    MaterialType.ACTIVITY -> "Activity"
+    MaterialType.EXERCISE -> "Exercise"
+    MaterialType.PROJECT -> "Project"
+    MaterialType.CUSTOM -> "Custom Material Type"
+}
+
+fun MaterialType.displayLabel(customTypeName: String): String = when (this) {
+    MaterialType.CUSTOM -> customTypeName.trim().ifBlank { "Custom" }
+    else -> menuLabel()
 }
 
 @Entity(tableName = "learning_materials")
@@ -14,6 +30,7 @@ data class LearningMaterial(
     val id: Int = 0,
     val title: String,
     val type: MaterialType,
+    val customTypeName: String = "",
     val notes: String,
     val dueDate: Long
 )

@@ -16,8 +16,11 @@ import androidx.compose.ui.text.intl.Locale as ComposeLocale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.atry.data.LearningMaterial
+import com.example.atry.data.displayLabel
 import com.example.atry.ui.FilterType
 import com.example.atry.ui.LearningMaterialViewModel
+import com.example.atry.ui.badgeContainerColor
+import com.example.atry.ui.menuLabel
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -49,27 +52,20 @@ fun DashboardScreen(
                         expanded = showFilterMenu,
                         onDismissRequest = { showFilterMenu = false }
                     ) {
-                        DropdownMenuItem(
-                            text = { Text("All" + if (filterType == FilterType.ALL) " (Active)" else "") },
-                            onClick = {
-                                viewModel.setFilterType(FilterType.ALL)
-                                showFilterMenu = false
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Assignments" + if (filterType == FilterType.ASSIGNMENT) " (Active)" else "") },
-                            onClick = {
-                                viewModel.setFilterType(FilterType.ASSIGNMENT)
-                                showFilterMenu = false
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Activities" + if (filterType == FilterType.ACTIVITY) " (Active)" else "") },
-                            onClick = {
-                                viewModel.setFilterType(FilterType.ACTIVITY)
-                                showFilterMenu = false
-                            }
-                        )
+                        FilterType.entries.forEach { option ->
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        option.menuLabel() +
+                                            if (filterType == option) " (Active)" else ""
+                                    )
+                                },
+                                onClick = {
+                                    viewModel.setFilterType(option)
+                                    showFilterMenu = false
+                                }
+                            )
+                        }
                     }
                 }
             )
@@ -114,7 +110,7 @@ fun MaterialItem(
 ) {
     val composeLocale = ComposeLocale.current
     val dateFormat = remember(composeLocale) {
-        SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault())
+        SimpleDateFormat("MMM dd, yyyy, h:mm a", java.util.Locale.getDefault())
     }
     val formattedDate = dateFormat.format(Date(material.dueDate))
 
@@ -143,13 +139,10 @@ fun MaterialItem(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Badge(
-                    containerColor = if (material.type == com.example.atry.data.MaterialType.ASSIGNMENT)
-                        MaterialTheme.colorScheme.primaryContainer
-                    else
-                        MaterialTheme.colorScheme.secondaryContainer
+                    containerColor = material.type.badgeContainerColor()
                 ) {
                     Text(
-                        text = material.type.name,
+                        text = material.type.displayLabel(material.customTypeName),
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                     )
                 }

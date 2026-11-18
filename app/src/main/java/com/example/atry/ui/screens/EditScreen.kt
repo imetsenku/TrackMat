@@ -20,20 +20,29 @@ import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -47,8 +56,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.intl.Locale as ComposeLocale
 import androidx.compose.ui.unit.dp
 import com.example.atry.data.MaterialType
+import com.example.atry.data.menuLabel
 import com.example.atry.ui.LearningMaterialViewModel
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.Date
 import java.util.Locale
 
@@ -70,7 +84,12 @@ fun EditScreen(
     var title by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
     var type by remember { mutableStateOf(MaterialType.ASSIGNMENT) }
+    var customTypeName by remember { mutableStateOf("") }
+    var typeMenuExpanded by remember { mutableStateOf(false) }
     var dueDate by remember { mutableLongStateOf(System.currentTimeMillis() + 86400000) }
+    var showDatePicker by remember { mutableStateOf(false) }
+    var showTimePicker by remember { mutableStateOf(false) }
+    var pendingUtcDateMillis by remember { mutableLongStateOf(0L) }
     var dataLoaded by remember { mutableStateOf(!isEditing) }
 
     val currentMaterial by viewModel.currentMaterial.collectAsState()
@@ -102,6 +121,7 @@ fun EditScreen(
             title = currentMaterial!!.title
             notes = currentMaterial!!.notes
             type = currentMaterial!!.type
+            customTypeName = currentMaterial!!.customTypeName
             dueDate = currentMaterial!!.dueDate
             dataLoaded = true
         }
@@ -127,11 +147,15 @@ fun EditScreen(
                                 title = title,
                                 notes = notes,
                                 type = type,
+                                customTypeName = customTypeName,
                                 dueDate = dueDate,
                                 onComplete = onNavigateBack
                             )
                         },
-                        enabled = title.isNotBlank() && dataLoaded && !isSaving
+                        enabled = title.isNotBlank() &&
+                            dataLoaded &&
+                            !isSaving &&
+                            (type != MaterialType.CUSTOM || customTypeName.isNotBlank())
                     ) {
                         Text(if (isSaving) "Saving" else "Save")
                     }
@@ -164,43 +188,125 @@ fun EditScreen(
                 )
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text("Material Type", style = MaterialTheme.typography.labelLarge)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ExposedDropdownMenuBox(
+                    expanded = typeMenuExpanded,
+                    onExpandedChange = { typeMenuExpanded = it }
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(
-                            selected = type == MaterialType.ASSIGNMENT,
-                            onClick = { type = MaterialType.ASSIGNMENT }
-                        )
-                        Text("Assignment")
+                    OutlinedTextField(
+                        value = type.menuLabel(),
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Material Type") },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = typeMenuExpanded) },
+                        modifier = Modifier
+                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                            .fillMaxWidth()
+                    )
+                    ExposedDropdownMenu(
+                        expanded = typeMenuExpanded,
+                        onDismissRequest = { typeMenuExpanded = false }
+                    ) {
+                        MaterialType.entries.forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(option.menuLabel()) },
+                                onClick = {
+                                    type = option
+                                    typeMenuExpanded = false
+                                }
+                            )
+                        }
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(
-                            selected = type == MaterialType.ACTIVITY,
-                            onClick = { type = MaterialType.ACTIVITY }
-                        )
-                        Text("Activity")
-                    }
+                }
+                if (type == MaterialType.CUSTOM) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    OutlinedTextField(
+                        value = customTypeName,
+                        onValueChange = { customTypeName = it },
+                        label = { Text("Custom type") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
                 val composeLocale = ComposeLocale.current
                 val dateFormat = remember(composeLocale) {
-                    SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
+                    SimpleDateFormat("MMM dd, yyyy, h:mm a", Locale.getDefault())
                 }
 
-                OutlinedCard(onClick = { dueDate += 86400000L }) {
+                OutlinedCard(onClick = { showDatePicker = true }) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Due Date (Tap to +1 day)")
+                        Text("Due Date")
                         Text(dateFormat.format(Date(dueDate)))
+                    }
+                }
+
+                if (showDatePicker) {
+                    val datePickerState = rememberDatePickerState(
+                        initialSelectedDateMillis = utcMidnightMillisForLocalDate(dueDate)
+                    )
+                    DatePickerDialog(
+                        onDismissRequest = { showDatePicker = false },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    pendingUtcDateMillis = datePickerState.selectedDateMillis
+                                        ?: utcMidnightMillisForLocalDate(dueDate)
+                                    showDatePicker = false
+                                    showTimePicker = true
+                                }
+                            ) {
+                                Text("OK")
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showDatePicker = false }) {
+                                Text("Cancel")
+                            }
+                        }
+                    ) {
+                        DatePicker(state = datePickerState)
+                    }
+                }
+
+                if (showTimePicker) {
+                    val localTime = Instant.ofEpochMilli(dueDate)
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalTime()
+                    val timePickerState = rememberTimePickerState(
+                        initialHour = localTime.hour,
+                        initialMinute = localTime.minute,
+                        is24Hour = false
+                    )
+                    TimePickerDialog(
+                        onDismissRequest = { showTimePicker = false },
+                        title = { Text("Select time") },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    dueDate = combineUtcDateAndLocalTime(
+                                        utcDateMillis = pendingUtcDateMillis,
+                                        hour = timePickerState.hour,
+                                        minute = timePickerState.minute
+                                    )
+                                    showTimePicker = false
+                                }
+                            ) {
+                                Text("OK")
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showTimePicker = false }) {
+                                Text("Cancel")
+                            }
+                        }
+                    ) {
+                        TimePicker(state = timePickerState)
                     }
                 }
 
@@ -266,4 +372,21 @@ fun EditScreen(
             }
         }
     }
+}
+
+private fun utcMidnightMillisForLocalDate(epochMillis: Long): Long {
+    val localDate = Instant.ofEpochMilli(epochMillis)
+        .atZone(ZoneId.systemDefault())
+        .toLocalDate()
+    return localDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+}
+
+private fun combineUtcDateAndLocalTime(utcDateMillis: Long, hour: Int, minute: Int): Long {
+    val date = Instant.ofEpochMilli(utcDateMillis)
+        .atZone(ZoneOffset.UTC)
+        .toLocalDate()
+    return date.atTime(LocalTime.of(hour, minute))
+        .atZone(ZoneId.systemDefault())
+        .toInstant()
+        .toEpochMilli()
 }

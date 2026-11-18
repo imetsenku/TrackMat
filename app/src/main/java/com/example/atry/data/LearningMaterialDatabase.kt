@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [LearningMaterial::class, MaterialAttachment::class],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class LearningMaterialDatabase : RoomDatabase() {
@@ -41,6 +41,14 @@ abstract class LearningMaterialDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE learning_materials ADD COLUMN customTypeName TEXT NOT NULL DEFAULT ''"
+                )
+            }
+        }
+
         fun getDatabase(context: Context): LearningMaterialDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -48,7 +56,7 @@ abstract class LearningMaterialDatabase : RoomDatabase() {
                     LearningMaterialDatabase::class.java,
                     "learning_material_database"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                 INSTANCE = instance
                 instance

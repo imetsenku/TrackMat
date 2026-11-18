@@ -29,7 +29,16 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 enum class FilterType {
-    ALL, ASSIGNMENT, ACTIVITY
+    ALL, ASSIGNMENT, ACTIVITY, EXERCISE, PROJECT, CUSTOM
+}
+
+fun FilterType.menuLabel(): String = when (this) {
+    FilterType.ALL -> "All"
+    FilterType.ASSIGNMENT -> "Assignment"
+    FilterType.ACTIVITY -> "Activity"
+    FilterType.EXERCISE -> "Exercise"
+    FilterType.PROJECT -> "Project"
+    FilterType.CUSTOM -> "Custom"
 }
 
 class LearningMaterialViewModel(
@@ -47,6 +56,9 @@ class LearningMaterialViewModel(
             FilterType.ALL -> materials
             FilterType.ASSIGNMENT -> materials.filter { it.type == MaterialType.ASSIGNMENT }
             FilterType.ACTIVITY -> materials.filter { it.type == MaterialType.ACTIVITY }
+            FilterType.EXERCISE -> materials.filter { it.type == MaterialType.EXERCISE }
+            FilterType.PROJECT -> materials.filter { it.type == MaterialType.PROJECT }
+            FilterType.CUSTOM -> materials.filter { it.type == MaterialType.CUSTOM }
         }
     }.stateIn(
         scope = viewModelScope,
@@ -161,6 +173,7 @@ class LearningMaterialViewModel(
         title: String,
         notes: String,
         type: MaterialType,
+        customTypeName: String,
         dueDate: Long,
         onComplete: () -> Unit
     ) {
@@ -172,6 +185,8 @@ class LearningMaterialViewModel(
                 val removedIds = _removedAttachmentIds.value
                 val toRemove = _attachments.value.filter { it.id in removedIds }
 
+                val persistedCustomName =
+                    if (type == MaterialType.CUSTOM) customTypeName.trim() else ""
                 val materialId = withContext(Dispatchers.IO) {
                     val savedId = if (id != null) {
                         repository.updateMaterial(
@@ -180,6 +195,7 @@ class LearningMaterialViewModel(
                                 title = title,
                                 notes = notes,
                                 type = type,
+                                customTypeName = persistedCustomName,
                                 dueDate = dueDate
                             )
                         )
@@ -190,6 +206,7 @@ class LearningMaterialViewModel(
                                 title = title,
                                 notes = notes,
                                 type = type,
+                                customTypeName = persistedCustomName,
                                 dueDate = dueDate
                             )
                         ).toInt()
