@@ -2,23 +2,23 @@ package com.example.atry.ui.screens
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AttachFile
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -29,10 +29,6 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -41,6 +37,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -53,11 +50,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.intl.Locale as ComposeLocale
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.atry.data.MaterialType
 import com.example.atry.data.menuLabel
 import com.example.atry.ui.LearningMaterialViewModel
+import com.example.atry.ui.color
+import com.example.atry.ui.dueDateStatus
+import com.example.atry.ui.theme.SystemBarContent
+import com.example.atry.ui.theme.TrelloColors
+import com.example.atry.ui.theme.TrelloText
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.time.LocalTime
@@ -100,6 +108,7 @@ fun EditScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     ObserveUserMessage(viewModel, snackbarHostState)
+    SystemBarContent(lightIcons = false)
 
     val filePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenMultipleDocuments()
@@ -128,12 +137,29 @@ fun EditScreen(
     }
 
     val visibleAttachments = attachments.filter { it.id !in removedAttachmentIds }
+    val canSave = title.isNotBlank() &&
+        dataLoaded &&
+        !isSaving &&
+        (type != MaterialType.CUSTOM || customTypeName.isNotBlank())
 
     Scaffold(
+        containerColor = TrelloColors.ListSurface,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(if (isEditing) "Edit Material" else "Add Material") },
+                title = {
+                    Text(
+                        if (isEditing) "Edit Material" else "Add Material",
+                        style = TrelloText.BoardName,
+                        color = TrelloColors.TextPrimary
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = TrelloColors.Card,
+                    titleContentColor = TrelloColors.TextPrimary,
+                    navigationIconContentColor = TrelloColors.TextPrimary,
+                    actionIconContentColor = TrelloColors.Action
+                ),
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -152,12 +178,13 @@ fun EditScreen(
                                 onComplete = onNavigateBack
                             )
                         },
-                        enabled = title.isNotBlank() &&
-                            dataLoaded &&
-                            !isSaving &&
-                            (type != MaterialType.CUSTOM || customTypeName.isNotBlank())
+                        enabled = canSave
                     ) {
-                        Text(if (isSaving) "Saving" else "Save")
+                        Text(
+                            if (isSaving) "Saving" else "Save",
+                            style = TrelloText.Button,
+                            color = if (canSave) TrelloColors.Action else TrelloColors.TextTertiary
+                        )
                     }
                 }
             )
@@ -178,71 +205,82 @@ fun EditScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .padding(16.dp)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    label = { Text("Title") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-
-                ExposedDropdownMenuBox(
-                    expanded = typeMenuExpanded,
-                    onExpandedChange = { typeMenuExpanded = it }
-                ) {
-                    OutlinedTextField(
-                        value = type.menuLabel(),
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text("Material Type") },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = typeMenuExpanded) },
-                        modifier = Modifier
-                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                            .fillMaxWidth()
+                FormField(label = "TITLE") {
+                    TrelloTextInput(
+                        value = title,
+                        onValueChange = { title = it },
+                        singleLine = true
                     )
-                    ExposedDropdownMenu(
+                }
+
+                FormField(label = "MATERIAL TYPE") {
+                    ExposedDropdownMenuBox(
                         expanded = typeMenuExpanded,
-                        onDismissRequest = { typeMenuExpanded = false }
+                        onExpandedChange = { typeMenuExpanded = it }
                     ) {
-                        MaterialType.entries.forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text(option.menuLabel()) },
-                                onClick = {
-                                    type = option
-                                    typeMenuExpanded = false
-                                }
-                            )
+                        TrelloTextInput(
+                            value = type.menuLabel(),
+                            onValueChange = {},
+                            readOnly = true,
+                            singleLine = true,
+                            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+                            trailingIcon = {
+                                ExposedDropdownMenuDefaults.TrailingIcon(expanded = typeMenuExpanded)
+                            }
+                        )
+                        ExposedDropdownMenu(
+                            expanded = typeMenuExpanded,
+                            onDismissRequest = { typeMenuExpanded = false }
+                        ) {
+                            MaterialType.entries.forEach { option ->
+                                DropdownMenuItem(
+                                    text = { Text(option.menuLabel()) },
+                                    onClick = {
+                                        type = option
+                                        typeMenuExpanded = false
+                                    }
+                                )
+                            }
                         }
                     }
                 }
-                if (type == MaterialType.CUSTOM) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    OutlinedTextField(
-                        value = customTypeName,
-                        onValueChange = { customTypeName = it },
-                        label = { Text("Custom type") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                if (type == MaterialType.CUSTOM) {
+                    FormField(label = "CUSTOM TYPE") {
+                        TrelloTextInput(
+                            value = customTypeName,
+                            onValueChange = { customTypeName = it },
+                            singleLine = true
+                        )
+                    }
+                }
 
                 val composeLocale = ComposeLocale.current
                 val dateFormat = remember(composeLocale) {
                     SimpleDateFormat("MMM dd, yyyy, h:mm a", Locale.getDefault())
                 }
+                val dueColor = dueDateStatus(dueDate, System.currentTimeMillis()).color()
 
-                OutlinedCard(onClick = { showDatePicker = true }) {
+                TrelloCardSurface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showDatePicker = true }
+                        .padding(12.dp)
+                ) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Due Date")
-                        Text(dateFormat.format(Date(dueDate)))
+                        Text("Due Date", style = TrelloText.Body, color = TrelloColors.TextPrimary)
+                        Text(
+                            dateFormat.format(Date(dueDate)),
+                            style = TrelloText.Badge,
+                            color = dueColor
+                        )
                     }
                 }
 
@@ -310,21 +348,27 @@ fun EditScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text("Attachments", style = MaterialTheme.typography.labelLarge)
-                Spacer(modifier = Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = { filePicker.launch(PICKABLE_MIME_TYPES) },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Default.AttachFile, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Add files")
+                FormField(label = "ATTACHMENTS") {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(36.dp)
+                            .shadow(
+                                1.dp,
+                                RoundedCornerShape(8.dp),
+                                ambientColor = TrelloColors.ShadowNavy,
+                                spotColor = TrelloColors.ShadowNavy
+                            )
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(TrelloColors.Card)
+                            .clickable { filePicker.launch(PICKABLE_MIME_TYPES) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("+ Add files", style = TrelloText.Button, color = TrelloColors.TextSecondary)
+                    }
                 }
 
                 visibleAttachments.forEach { attachment ->
-                    Spacer(modifier = Modifier.height(8.dp))
                     AttachmentItem(
                         fileName = attachment.fileName,
                         mimeType = attachment.mimeType,
@@ -334,7 +378,6 @@ fun EditScreen(
                     )
                 }
                 pendingAttachments.forEach { pending ->
-                    Spacer(modifier = Modifier.height(8.dp))
                     AttachmentItem(
                         fileName = pending.fileName,
                         mimeType = pending.mimeType,
@@ -343,33 +386,112 @@ fun EditScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
-
-                OutlinedTextField(
-                    value = notes,
-                    onValueChange = { notes = it },
-                    label = { Text("Notes") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp),
-                    minLines = 3
-                )
+                FormField(label = "NOTES") {
+                    TrelloTextInput(
+                        value = notes,
+                        onValueChange = { notes = it },
+                        minHeight = 140.dp
+                    )
+                }
 
                 if (isEditing && currentMaterial != null) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(
-                        onClick = {
-                            viewModel.deleteMaterial(currentMaterial!!, onComplete = onNavigateBack)
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error
-                        ),
-                        modifier = Modifier.fillMaxWidth()
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(44.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(TrelloColors.Overdue)
+                            .clickable {
+                                viewModel.deleteMaterial(currentMaterial!!, onComplete = onNavigateBack)
+                            },
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text("Delete Material")
+                        Text(
+                            "Delete Material",
+                            style = TrelloText.Button,
+                            color = Color.White
+                        )
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun FormField(
+    label: String,
+    content: @Composable () -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, style = TrelloText.LabelUpper, color = TrelloColors.TextSecondary)
+        content()
+    }
+}
+
+@Composable
+private fun TrelloCardSurface(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(
+                1.dp,
+                RoundedCornerShape(8.dp),
+                ambientColor = TrelloColors.ShadowNavy,
+                spotColor = TrelloColors.ShadowNavy
+            )
+            .clip(RoundedCornerShape(8.dp))
+            .background(TrelloColors.Card)
+            .then(modifier)
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun TrelloTextInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    singleLine: Boolean = false,
+    readOnly: Boolean = false,
+    minHeight: Dp = 0.dp,
+    trailingIcon: (@Composable () -> Unit)? = null
+) {
+    var focused by remember { mutableStateOf(false) }
+    val borderColor = if (focused) TrelloColors.Action else Color.Transparent
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (minHeight > 0.dp) Modifier.height(minHeight) else Modifier)
+            .shadow(
+                1.dp,
+                RoundedCornerShape(8.dp),
+                ambientColor = TrelloColors.ShadowNavy,
+                spotColor = TrelloColors.ShadowNavy
+            )
+            .clip(RoundedCornerShape(8.dp))
+            .background(TrelloColors.Card)
+            .border(2.dp, borderColor, RoundedCornerShape(8.dp))
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top
+    ) {
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            readOnly = readOnly,
+            singleLine = singleLine,
+            textStyle = TrelloText.Composer.copy(color = TrelloColors.TextPrimary),
+            cursorBrush = SolidColor(TrelloColors.Action),
+            modifier = Modifier
+                .weight(1f)
+                .onFocusChanged { focused = it.isFocused }
+        )
+        if (trailingIcon != null) {
+            trailingIcon()
         }
     }
 }

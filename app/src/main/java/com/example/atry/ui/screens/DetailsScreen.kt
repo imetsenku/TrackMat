@@ -1,30 +1,29 @@
 package com.example.atry.ui.screens
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Badge
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -35,9 +34,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.intl.Locale as ComposeLocale
 import androidx.compose.ui.unit.dp
-import com.example.atry.data.displayLabel
 import com.example.atry.ui.LearningMaterialViewModel
-import com.example.atry.ui.badgeContainerColor
+import com.example.atry.ui.TypeChip
+import com.example.atry.ui.color
+import com.example.atry.ui.dueDateStatus
+import com.example.atry.ui.theme.SystemBarContent
+import com.example.atry.ui.theme.TrelloColors
+import com.example.atry.ui.theme.TrelloText
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -59,12 +62,26 @@ fun DetailsScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     ObserveUserMessage(viewModel, snackbarHostState)
+    SystemBarContent(lightIcons = false)
 
     Scaffold(
+        containerColor = TrelloColors.ListSurface,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("Material Details") },
+                title = {
+                    Text(
+                        "Material Details",
+                        style = TrelloText.BoardName,
+                        color = TrelloColors.TextPrimary
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = TrelloColors.Card,
+                    titleContentColor = TrelloColors.TextPrimary,
+                    navigationIconContentColor = TrelloColors.TextPrimary,
+                    actionIconContentColor = TrelloColors.TextPrimary
+                ),
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -96,63 +113,69 @@ fun DetailsScreen(
                 SimpleDateFormat("MMM dd, yyyy, h:mm a", Locale.getDefault())
             }
             val formattedDate = dateFormat.format(Date(material.dueDate))
+            val dueColor = dueDateStatus(material.dueDate, System.currentTimeMillis()).color()
 
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
                     .padding(16.dp)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 Text(
                     text = material.title,
-                    style = MaterialTheme.typography.headlineMedium
+                    style = TrelloText.SheetTitle,
+                    color = TrelloColors.TextPrimary
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Badge(
-                        containerColor = material.type.badgeContainerColor()
-                    ) {
-                        Text(
-                            text = material.type.displayLabel(material.customTypeName),
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(16.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    TypeChip(type = material.type, customTypeName = material.customTypeName)
+                    Icon(
+                        imageVector = Icons.Default.Schedule,
+                        contentDescription = null,
+                        tint = dueColor,
+                        modifier = Modifier.size(12.dp)
+                    )
                     Text(
                         text = "Due: $formattedDate",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        style = TrelloText.Badge,
+                        color = dueColor
                     )
                 }
-                Spacer(modifier = Modifier.height(24.dp))
-                Text(
-                    text = "Notes",
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = material.notes.ifBlank { "No notes" },
-                    style = MaterialTheme.typography.bodyLarge
-                )
+                Column {
+                    Text(
+                        text = "NOTES",
+                        style = TrelloText.LabelUpper,
+                        color = TrelloColors.TextSecondary,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                    Text(
+                        text = material.notes.ifBlank { "No notes" },
+                        style = TrelloText.Body,
+                        color = TrelloColors.TextPrimary
+                    )
+                }
 
                 if (attachments.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Text(
-                        text = "Attachments",
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    attachments.forEach { attachment ->
-                        AttachmentItem(
-                            fileName = attachment.fileName,
-                            mimeType = attachment.mimeType,
-                            fileSize = attachment.fileSize,
-                            thumbnailFile = viewModel.fileFor(attachment.storedName),
-                            onClick = { viewModel.openAttachment(context, attachment) },
-                            modifier = Modifier.fillMaxWidth()
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "ATTACHMENTS",
+                            style = TrelloText.LabelUpper,
+                            color = TrelloColors.TextSecondary
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
+                        attachments.forEach { attachment ->
+                            AttachmentItem(
+                                fileName = attachment.fileName,
+                                mimeType = attachment.mimeType,
+                                fileSize = attachment.fileSize,
+                                thumbnailFile = viewModel.fileFor(attachment.storedName),
+                                onClick = { viewModel.openAttachment(context, attachment) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                 }
             }

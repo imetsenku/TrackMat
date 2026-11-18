@@ -2,7 +2,6 @@ package com.example.atry.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -25,6 +24,8 @@ import com.example.atry.ui.navigation.MaterialEdit
 import com.example.atry.ui.screens.DashboardScreen
 import com.example.atry.ui.screens.DetailsScreen
 import com.example.atry.ui.screens.EditScreen
+import com.example.atry.ui.theme.TrelloColors
+import com.example.atry.ui.theme.TrelloText
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
@@ -54,8 +55,8 @@ fun AppNavigation() {
                         ) {
                             Text(
                                 "Select a material to view details",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = TrelloText.Body,
+                                color = TrelloColors.TextSecondary
                             )
                         }
                     }
