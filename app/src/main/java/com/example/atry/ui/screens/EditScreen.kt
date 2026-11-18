@@ -59,10 +59,10 @@ import androidx.compose.ui.text.intl.Locale as ComposeLocale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.atry.data.MaterialType
+import com.example.atry.data.TaskProgress
 import com.example.atry.data.menuLabel
 import com.example.atry.ui.LearningMaterialViewModel
-import com.example.atry.ui.color
-import com.example.atry.ui.dueDateStatus
+import com.example.atry.ui.dueDateColor
 import com.example.atry.ui.theme.SystemBarContent
 import com.example.atry.ui.theme.TrelloColors
 import com.example.atry.ui.theme.TrelloText
@@ -96,6 +96,7 @@ fun EditScreen(
     var customTypeName by remember { mutableStateOf("") }
     var typeMenuExpanded by remember { mutableStateOf(false) }
     var dueDate by remember { mutableLongStateOf(System.currentTimeMillis() + 86400000) }
+    var progress by remember { mutableStateOf(TaskProgress.NOT_STARTED) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
     var pendingUtcDateMillis by remember { mutableLongStateOf(0L) }
@@ -133,6 +134,7 @@ fun EditScreen(
             type = currentMaterial!!.type
             customTypeName = currentMaterial!!.customTypeName
             dueDate = currentMaterial!!.dueDate
+            progress = currentMaterial!!.progress
             dataLoaded = true
         }
     }
@@ -176,6 +178,7 @@ fun EditScreen(
                                 type = type,
                                 customTypeName = customTypeName,
                                 dueDate = dueDate,
+                                progress = progress,
                                 onComplete = onNavigateBack
                             )
                         },
@@ -249,6 +252,13 @@ fun EditScreen(
                     }
                 }
 
+                FormField(label = "PROGRESS") {
+                    ProgressControl(
+                        progress = progress,
+                        onProgressChange = { progress = it }
+                    )
+                }
+
                 if (type == MaterialType.CUSTOM) {
                     FormField(label = "CUSTOM TYPE") {
                         TrelloTextInput(
@@ -263,7 +273,7 @@ fun EditScreen(
                 val dateFormat = remember(composeLocale) {
                     SimpleDateFormat("MMM dd, yyyy, h:mm a", Locale.getDefault())
                 }
-                val dueColor = dueDateStatus(dueDate, System.currentTimeMillis()).color()
+                val dueColor = dueDateColor(dueDate, System.currentTimeMillis(), progress)
 
                 TrelloCardSurface(
                     modifier = Modifier

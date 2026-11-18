@@ -48,11 +48,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.atry.data.LearningMaterial
+import com.example.atry.data.label
 import com.example.atry.ui.FilterType
 import com.example.atry.ui.LearningMaterialViewModel
 import com.example.atry.ui.TypeLabelBar
-import com.example.atry.ui.color
-import com.example.atry.ui.dueDateStatus
+import com.example.atry.ui.dueDateColor
 import com.example.atry.ui.menuLabel
 import com.example.atry.ui.theme.SystemBarContent
 import com.example.atry.ui.theme.TrelloColors
@@ -197,8 +197,11 @@ fun MaterialItem(
         SimpleDateFormat("MMM dd, yyyy, h:mm a", java.util.Locale.getDefault())
     }
     val formattedDate = dateFormat.format(Date(material.dueDate))
-    val status = dueDateStatus(material.dueDate, System.currentTimeMillis())
-    val dueColor = status.color()
+    val dueColor = dueDateColor(
+        material.dueDate,
+        System.currentTimeMillis(),
+        material.progress
+    )
 
     Column(
         modifier = Modifier
@@ -223,6 +226,11 @@ fun MaterialItem(
             color = TrelloColors.TextPrimary,
             maxLines = 4,
             overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = material.progress.label(),
+            style = TrelloText.Badge,
+            color = TrelloColors.TextSecondary
         )
         Row(
             modifier = Modifier.fillMaxWidth(),

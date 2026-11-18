@@ -1,5 +1,7 @@
 package com.example.atry.ui
 
+import com.example.atry.data.TaskProgress
+import com.example.atry.ui.theme.TrelloColors
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -21,5 +23,29 @@ class DueDateStatusTest {
     @Test
     fun laterWhenMoreThanTwentyFourHoursAway() {
         assertEquals(DueDateStatus.LATER, dueDateStatus(now + DUE_SOON_WINDOW_MS + 1, now))
+    }
+
+    @Test
+    fun finishedUsesSecondaryTextEvenWhenOverdueOrDueSoon() {
+        assertEquals(
+            TrelloColors.TextSecondary,
+            dueDateColor(now - 1, now, TaskProgress.FINISHED)
+        )
+        assertEquals(
+            TrelloColors.TextSecondary,
+            dueDateColor(now + 1, now, TaskProgress.FINISHED)
+        )
+    }
+
+    @Test
+    fun unfinishedKeepsDueDateColor() {
+        assertEquals(
+            TrelloColors.Overdue,
+            dueDateColor(now - 1, now, TaskProgress.NOT_STARTED)
+        )
+        assertEquals(
+            TrelloColors.DueSoon,
+            dueDateColor(now + 1, now, TaskProgress.IN_PROGRESS)
+        )
     }
 }

@@ -36,8 +36,7 @@ import androidx.compose.ui.text.intl.Locale as ComposeLocale
 import androidx.compose.ui.unit.dp
 import com.example.atry.ui.LearningMaterialViewModel
 import com.example.atry.ui.TypeChip
-import com.example.atry.ui.color
-import com.example.atry.ui.dueDateStatus
+import com.example.atry.ui.dueDateColor
 import com.example.atry.ui.theme.SystemBarContent
 import com.example.atry.ui.theme.TrelloColors
 import com.example.atry.ui.theme.TrelloText
@@ -121,7 +120,11 @@ fun DetailsScreen(
                 SimpleDateFormat("MMM dd, yyyy, h:mm a", Locale.getDefault())
             }
             val formattedDate = dateFormat.format(Date(material.dueDate))
-            val dueColor = dueDateStatus(material.dueDate, System.currentTimeMillis()).color()
+            val dueColor = dueDateColor(
+                material.dueDate,
+                System.currentTimeMillis(),
+                material.progress
+            )
 
             Column(
                 modifier = Modifier
@@ -151,6 +154,17 @@ fun DetailsScreen(
                         text = "Due: $formattedDate",
                         style = TrelloText.Badge,
                         color = dueColor
+                    )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "PROGRESS",
+                        style = TrelloText.LabelUpper,
+                        color = TrelloColors.TextSecondary
+                    )
+                    ProgressControl(
+                        progress = material.progress,
+                        onProgressChange = { viewModel.updateProgress(material, it) }
                     )
                 }
                 Column {

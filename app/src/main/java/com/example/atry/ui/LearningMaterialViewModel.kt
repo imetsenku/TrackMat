@@ -15,6 +15,7 @@ import com.example.atry.data.LearningMaterialRepository
 import com.example.atry.data.MaterialAttachment
 import com.example.atry.data.MaterialType
 import com.example.atry.data.PendingAttachment
+import com.example.atry.data.TaskProgress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -179,6 +180,15 @@ class LearningMaterialViewModel(
         _removedAttachmentIds.value = _removedAttachmentIds.value + id
     }
 
+    fun updateProgress(material: LearningMaterial, progress: TaskProgress) {
+        if (material.progress == progress) return
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                repository.updateMaterial(material.copy(progress = progress))
+            }
+        }
+    }
+
     fun saveMaterial(
         id: Int?,
         title: String,
@@ -186,6 +196,7 @@ class LearningMaterialViewModel(
         type: MaterialType,
         customTypeName: String,
         dueDate: Long,
+        progress: TaskProgress,
         onComplete: () -> Unit
     ) {
         if (_isSaving.value) return
@@ -207,7 +218,8 @@ class LearningMaterialViewModel(
                                 notes = notes,
                                 type = type,
                                 customTypeName = persistedCustomName,
-                                dueDate = dueDate
+                                dueDate = dueDate,
+                                progress = progress
                             )
                         )
                         id
@@ -218,7 +230,8 @@ class LearningMaterialViewModel(
                                 notes = notes,
                                 type = type,
                                 customTypeName = persistedCustomName,
-                                dueDate = dueDate
+                                dueDate = dueDate,
+                                progress = progress
                             )
                         ).toInt()
                     }

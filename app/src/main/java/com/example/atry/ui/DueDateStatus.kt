@@ -1,6 +1,7 @@
 package com.example.atry.ui
 
 import androidx.compose.ui.graphics.Color
+import com.example.atry.data.TaskProgress
 import com.example.atry.ui.theme.TrelloColors
 
 enum class DueDateStatus {
@@ -21,4 +22,9 @@ fun DueDateStatus.color(): Color = when (this) {
     DueDateStatus.OVERDUE -> TrelloColors.Overdue
     DueDateStatus.DUE_SOON -> TrelloColors.DueSoon
     DueDateStatus.LATER -> TrelloColors.TextSecondary
+}
+
+fun dueDateColor(dueDateMillis: Long, nowMillis: Long, progress: TaskProgress): Color {
+    if (progress == TaskProgress.FINISHED) return TrelloColors.TextSecondary
+    return dueDateStatus(dueDateMillis, nowMillis).color()
 }
