@@ -38,7 +38,7 @@ MVVM. `LearningMaterialViewModel` owns UI state (Room + `AttachmentStorage` via 
 
 - Room `learning_material_database` v3: `LearningMaterial`, `MaterialAttachment` (FK cascade).
 - Repository is the only path to DAO + files.
-- Navigation 3: dashboard → details → add/edit.
+- Navigation 3: dashboard → details → add/edit. Delete from edit pops back to the dashboard and shows a snackbar (`Material deleted.`).
 - Filter is ViewModel-side (`FilterType`), not a Room query.
 
 ## Attachments

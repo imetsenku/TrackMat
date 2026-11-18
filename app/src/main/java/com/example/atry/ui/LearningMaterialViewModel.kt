@@ -81,6 +81,12 @@ class LearningMaterialViewModel(
     private val _currentMaterial = MutableStateFlow<LearningMaterial?>(null)
     val currentMaterial = _currentMaterial.asStateFlow()
 
+    private val _observingMaterialId = MutableStateFlow<Int?>(null)
+    val observingMaterialId = _observingMaterialId.asStateFlow()
+
+    private val _materialLoadResolved = MutableStateFlow(false)
+    val materialLoadResolved = _materialLoadResolved.asStateFlow()
+
     private val _attachments = MutableStateFlow<List<MaterialAttachment>>(emptyList())
     val attachments = _attachments.asStateFlow()
 
@@ -101,10 +107,13 @@ class LearningMaterialViewModel(
     fun loadMaterial(id: Int) {
         loadMaterialJob?.cancel()
         _removedAttachmentIds.value = emptySet()
+        _observingMaterialId.value = id
+        _materialLoadResolved.value = false
         loadMaterialJob = viewModelScope.launch {
             launch {
                 repository.getMaterialById(id).collect { material ->
                     _currentMaterial.value = material
+                    _materialLoadResolved.value = true
                 }
             }
             launch {
@@ -119,6 +128,8 @@ class LearningMaterialViewModel(
         loadMaterialJob?.cancel()
         _currentMaterial.value = null
         _attachments.value = emptyList()
+        _observingMaterialId.value = null
+        _materialLoadResolved.value = false
         clearAttachmentEdits()
     }
 
@@ -234,10 +245,16 @@ class LearningMaterialViewModel(
 
     fun deleteMaterial(material: LearningMaterial, onComplete: () -> Unit = {}) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                repository.deleteMaterial(material)
+            try {
+                withContext(Dispatchers.IO) {
+                    repository.deleteMaterial(material)
+                }
+                clearCurrentMaterial()
+                onComplete()
+                _userMessage.value = "Material deleted."
+            } catch (e: Exception) {
+                _userMessage.value = e.message ?: "Couldn't delete this material."
             }
-            onComplete()
         }
     }
 

@@ -58,11 +58,20 @@ fun DetailsScreen(
     }
 
     val currentMaterial by viewModel.currentMaterial.collectAsState()
+    val observingMaterialId by viewModel.observingMaterialId.collectAsState()
+    val materialLoadResolved by viewModel.materialLoadResolved.collectAsState()
     val attachments by viewModel.attachments.collectAsState()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     ObserveUserMessage(viewModel, snackbarHostState)
     SystemBarContent(lightIcons = false)
+
+    val material = currentMaterial?.takeIf { it.id == id }
+    LaunchedEffect(id, observingMaterialId, materialLoadResolved, material) {
+        if (observingMaterialId == id && materialLoadResolved && material == null) {
+            onNavigateBack()
+        }
+    }
 
     Scaffold(
         containerColor = TrelloColors.ListSurface,
@@ -88,7 +97,7 @@ fun DetailsScreen(
                     }
                 },
                 actions = {
-                    if (currentMaterial != null) {
+                    if (material != null) {
                         IconButton(onClick = { onNavigateToEdit(id) }) {
                             Icon(Icons.Default.Edit, contentDescription = "Edit")
                         }
@@ -97,7 +106,7 @@ fun DetailsScreen(
             )
         }
     ) { innerPadding ->
-        if (currentMaterial == null) {
+        if (material == null) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -107,7 +116,6 @@ fun DetailsScreen(
                 CircularProgressIndicator()
             }
         } else {
-            val material = currentMaterial!!
             val composeLocale = ComposeLocale.current
             val dateFormat = remember(composeLocale) {
                 SimpleDateFormat("MMM dd, yyyy, h:mm a", Locale.getDefault())

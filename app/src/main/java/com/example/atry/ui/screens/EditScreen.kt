@@ -86,7 +86,8 @@ private val PICKABLE_MIME_TYPES = arrayOf(
 fun EditScreen(
     id: Int?,
     viewModel: LearningMaterialViewModel,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onDeleted: () -> Unit = onNavigateBack
 ) {
     val isEditing = id != null
     var title by remember { mutableStateOf("") }
@@ -402,7 +403,7 @@ fun EditScreen(
                             .clip(RoundedCornerShape(8.dp))
                             .background(TrelloColors.Overdue)
                             .clickable {
-                                viewModel.deleteMaterial(currentMaterial!!, onComplete = onNavigateBack)
+                                viewModel.deleteMaterial(currentMaterial!!, onComplete = onDeleted)
                             },
                         contentAlignment = Alignment.Center
                     ) {

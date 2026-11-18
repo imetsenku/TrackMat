@@ -92,7 +92,12 @@ fun AppNavigation() {
                 EditScreen(
                     id = key.id,
                     viewModel = viewModel,
-                    onNavigateBack = { backStack.removeLastOrNull() }
+                    onNavigateBack = { backStack.removeLastOrNull() },
+                    onDeleted = {
+                        while (backStack.lastOrNull() != MaterialDashboard) {
+                            backStack.removeLastOrNull() ?: break
+                        }
+                    }
                 )
             }
         }
