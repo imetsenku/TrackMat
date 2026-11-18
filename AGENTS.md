@@ -1,6 +1,6 @@
-# Learning Materials (Try)
+# Learning Materials (TrackMat)
 
-Local-only Android app for storing learning materials. Package `com.example.atry`, single Gradle module `:app`.
+Local-only Android app for storing learning materials. Package `com.example.trackmat`, single Gradle module `:app`.
 
 ## Product
 
@@ -13,7 +13,7 @@ Each material has title, `MaterialType` (`ASSIGNMENT` | `ACTIVITY` | `EXERCISE` 
 ## Layout
 
 ```
-app/src/main/java/com/example/atry/
+app/src/main/java/com/example/trackmat/
   MainActivity.kt
   data/          Room, repository, attachment copy/open
   ui/            ViewModel, Navigation 3, screens, theme

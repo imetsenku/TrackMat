@@ -1,6 +1,6 @@
 # Learning Materials — Design
 
-Local-only Android app for storing learning materials. Package `com.example.atry`.
+Local-only Android app for storing learning materials. Package `com.example.trackmat`.
 
 ## Product
 
@@ -59,7 +59,7 @@ Picker URIs are copied into `filesDir/attachments/` with a UUID name and opened 
 
 Trello tokens from `ui/DESIGN-android.md`, applied to the existing three screens (not a kanban board). Prototype: `ui/prototype.html`.
 
-- Fixed light `TryTheme` (`TrelloColors` / `TrelloTypography`). No Material You dynamic color, no dark theme.
+- Fixed light `TrackMatTheme` (`TrelloColors` / `TrelloTypography`). No Material You dynamic color, no dark theme.
 - Dashboard uses board-blue chrome (`#0079BF`), a Filter chip, Trello-style white cards, and a square action-blue FAB (`#0C66E4`). No bottom navigation bar.
 - Details and add/edit use white top bars on list-surface (`#F1F2F4`), uppercase section labels, and navy-tinted card shadows.
 - Action blue is the only CTA color; delete uses overdue red.

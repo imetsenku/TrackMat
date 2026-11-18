@@ -6,13 +6,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.atry"
+    namespace = "com.example.trackmat"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.atry"
+        applicationId = "com.example.trackmat"
         minSdk = 33
         targetSdk = 37
         versionCode = 1

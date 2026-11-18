@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Try"
+rootProject.name = "TrackMat"
 include(":app")
