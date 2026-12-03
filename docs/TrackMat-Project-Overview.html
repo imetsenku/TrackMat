@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TrackMat — Project Overview</title>
+  <style>
+    :root {
+      --navy: #172b4d;
+      --blue: #0079bf;
+      --action: #0c66e4;
+      --muted: #5e6c84;
+      --line: #dfe1e6;
+      --paper: #ffffff;
+      --overdue: #c9372c;
+      --soon: #b65c02;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f4f5f7;
+      color: var(--navy);
+      font-family: "Segoe UI", Calibri, "Liberation Sans", Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.5;
+    }
+    .page {
+      max-width: 210mm;
+      margin: 0 auto;
+      background: var(--paper);
+      padding: 18mm 20mm 20mm;
+    }
+    .cover {
+      min-height: 240mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-bottom: none;
+      page-break-after: always;
+    }
+    .cover-top .kicker {
+      color: var(--blue);
+      font-size: 10pt;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .cover h1 {
+      font-size: 36pt;
+      line-height: 1.1;
+      margin: 12pt 0 8pt;
+      font-weight: 700;
+    }
+    .cover .subtitle {
+      font-size: 14pt;
+      color: var(--muted);
+      max-width: 140mm;
+      margin: 0;
+    }
+    .bar {
+      width: 48mm;
+      height: 6px;
+      background: var(--blue);
+      margin: 16pt 0 24pt;
+    }
+    .meta {
+      border-top: 1px solid var(--line);
+      padding-top: 16pt;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12pt 24pt;
+    }
+    .meta dt {
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 2pt;
+    }
+    .meta dd {
+      margin: 0 0 10pt;
+      font-weight: 600;
+    }
+    h2 {
+      font-size: 14pt;
+      margin: 22pt 0 8pt;
+      color: var(--navy);
+      border-bottom: 2px solid var(--blue);
+      padding-bottom: 4pt;
+    }
+    h3 {
+      font-size: 11.5pt;
+      margin: 14pt 0 6pt;
+    }
+    p { margin: 0 0 9pt; }
+    ul, ol { margin: 0 0 10pt; padding-left: 18pt; }
+    li { margin-bottom: 4pt; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8pt 0 14pt;
+      font-size: 10pt;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 6pt 8pt;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f4f5f7;
+      font-weight: 600;
+    }
+    .note {
+      background: #f4f5f7;
+      border-left: 4px solid var(--blue);
+      padding: 8pt 10pt;
+      margin: 10pt 0 14pt;
+    }
+    .swatch {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 1px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6pt;
+      align-items: center;
+      margin: 8pt 0 14pt;
+      font-size: 9.5pt;
+    }
+    .flow span.step {
+      background: #e9f2ff;
+      color: var(--action);
+      border: 1px solid #cce0ff;
+      padding: 5pt 9pt;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .flow span.arrow { color: var(--muted); }
+    footer.doc {
+      margin-top: 28pt;
+      padding-top: 8pt;
+      border-top: 1px solid var(--line);
+      font-size: 9pt;
+      color: var(--muted);
+    }
+    @media print {
+      html, body { background: white; }
+      .page { max-width: none; padding: 0; margin: 0; }
+      .cover { min-height: 250mm; }
+      a { color: inherit; text-decoration: none; }
+    }
+    @page {
+      size: A4;
+      margin: 16mm 16mm 18mm;
+    }
+  </style>
+</head>
+<body>
+  <article class="page">
+    <section class="cover">
+      <div class="cover-top">
+        <div class="kicker">Android / Kotlin student project</div>
+        <h1>TrackMat</h1>
+        <p class="subtitle">A local-only Android application for storing and tracking learning materials on the device.</p>
+        <div class="bar"></div>
+        <p>
+          This report describes what TrackMat is, why it was built, what a student can do with it,
+          and how the software is structured. It is intended as a concise briefing for a course instructor.
+        </p>
+      </div>
+      <dl class="meta">
+        <div>
+          <dt>Authors</dt>
+          <dd>Justin Carl Encio<br />Armani Dapar</dd>
+        </div>
+        <div>
+          <dt>Platform</dt>
+          <dd>Android (Kotlin, Jetpack Compose)</dd>
+        </div>
+        <div>
+          <dt>Application</dt>
+          <dd>TrackMat — learning material storage</dd>
+        </div>
+        <div>
+          <dt>Date</dt>
+          <dd>November 2026</dd>
+        </div>
+      </dl>
+    </section>
+
+    <h2>1. Problem and purpose</h2>
+    <p>
+      Coursework is often scattered across chat threads, downloads folders, and paper notes.
+      TrackMat gives a student a single place on the phone to keep assignments, activities, exercises,
+      projects, and other custom material types, together with notes, a deadline, progress, and optional files.
+    </p>
+    <p>
+      The app is <strong>local-only</strong>. There is no account, no server, and no cloud sync.
+      Records live in a Room database on the device. Attached files are copied into the app’s private
+      storage so they remain available even if the original picker URI is later revoked.
+    </p>
+    <p>
+      The original brief asked for a dashboard, add/edit/details screens, and a filter between
+      assignments and activities. The implemented product keeps that shape and extends it with more
+      material types, a custom type name, task progress, due date and time, and constrained attachments.
+    </p>
+
+    <h2>2. What the application does</h2>
+    <h3>2.1 Material record</h3>
+    <p>Each learning material has the following fields:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Field</th>
+          <th>Required</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Title</td>
+          <td>Yes</td>
+          <td>Short name shown on the dashboard and details screen.</td>
+        </tr>
+        <tr>
+          <td>Type</td>
+          <td>Yes</td>
+          <td>Assignment, Activity, Exercise, Project, or Custom.</td>
+        </tr>
+        <tr>
+          <td>Custom type name</td>
+          <td>When type is Custom</td>
+          <td>Free-text label such as “Quiz”. Save is disabled until this name is non-blank.</td>
+        </tr>
+        <tr>
+          <td>Notes</td>
+          <td>No</td>
+          <td>Free-form text for instructions or personal remarks.</td>
+        </tr>
+        <tr>
+          <td>Due date and time</td>
+          <td>Yes</td>
+          <td>Calendar day plus time of day, stored as epoch milliseconds.</td>
+        </tr>
+        <tr>
+          <td>Progress</td>
+          <td>Yes</td>
+          <td>Not started, In progress, or Finished. New items start as Not started.</td>
+        </tr>
+        <tr>
+          <td>Attachments</td>
+          <td>No</td>
+          <td>Zero or more files copied onto the device (see constraints below).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>2.2 Screens</h3>
+    <ul>
+      <li><strong>Dashboard.</strong> Central list of all saved materials. Cards show title, type, progress, and due date. A Filter chip isolates All, Assignment, Activity, Exercise, Project, or Custom. A floating action button opens the add form. There is no bottom navigation bar.</li>
+      <li><strong>Details.</strong> Full record for one item. Progress uses a three-way segmented control; a tap saves immediately. Attachments can be opened through FileProvider.</li>
+      <li><strong>Add / edit.</strong> Form for title, type (dropdown), optional custom type, notes, due date, progress, and attachments. Save writes the record. Delete from edit returns to the dashboard and shows a snackbar: “Material deleted.”</li>
+    </ul>
+
+    <h3>2.3 Due dates</h3>
+    <p>
+      Tapping the Due Date card opens a Material 3 date picker, then a 12-hour time picker.
+      Past dates are allowed. New materials default to now plus one day. Display format is
+      <code>MMM dd, yyyy, h:mm a</code>. Color is semantic:
+      <span class="swatch" style="background:#C9372C"></span> overdue (past now),
+      <span class="swatch" style="background:#B65C02"></span> due soon (within 24 hours),
+      and secondary gray for later dates. Finished items always use secondary text so they are not
+      treated as overdue.
+    </p>
+
+    <h3>2.4 Attachments</h3>
+    <p>
+      The system file picker is used. Selected URIs are copied into <code>filesDir/attachments/</code>
+      under a UUID file name. Allowed types: PDF, DOCX, MP4, and JPEG / PNG / WebP / GIF / HEIC / HEIF.
+      Maximum size is 100&nbsp;MB. Files queued on the edit screen are persisted or removed only when
+      the user saves. Opening uses Android FileProvider with authority
+      <code>${applicationId}.fileprovider</code>.
+    </p>
+
+    <h2>3. How it is built</h2>
+    <p>
+      TrackMat is a single Gradle module (<code>:app</code>), package
+      <code>com.example.trackmat</code>. Architecture is MVVM.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Layer</th>
+          <th>Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>UI (Jetpack Compose, Material 3)</td>
+          <td>Dashboard, details, and add/edit screens. Theme is a fixed light TrackMat palette inspired by Trello color tokens (board blue chrome, white cards). This is not a kanban or Trello clone.</td>
+        </tr>
+        <tr>
+          <td>ViewModel</td>
+          <td><code>LearningMaterialViewModel</code> owns UI state with Kotlin Coroutines and StateFlow. Filtering is applied in the ViewModel (<code>FilterType</code>), not as a Room query. Construction uses <code>LearningMaterialViewModel.Factory</code>.</td>
+        </tr>
+        <tr>
+          <td>Repository</td>
+          <td>Only path to the DAO and to attachment files. Deleting a material deletes its files, then the database row.</td>
+        </tr>
+        <tr>
+          <td>Room</td>
+          <td>Database <code>learning_material_database</code> (schema v4). Entities: <code>LearningMaterial</code> and <code>MaterialAttachment</code> (foreign key with cascade). Migrations 1→2, 2→3 (custom type name), and 3→4 (progress) are retained.</td>
+        </tr>
+        <tr>
+          <td>Navigation</td>
+          <td>Jetpack Navigation 3 keys: dashboard → details → add/edit. Adaptive list-detail scenes on larger widths.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="note">
+      CameraX, Retrofit, location, and DataStore appear in the Gradle file but are unused.
+      They are not part of the delivered feature set.
+    </div>
+
+    <h2>4. Typical user flow</h2>
+    <div class="flow">
+      <span class="step">Open dashboard</span>
+      <span class="arrow">→</span>
+      <span class="step">Filter by type</span>
+      <span class="arrow">→</span>
+      <span class="step">Open details</span>
+      <span class="arrow">→</span>
+      <span class="step">Update progress</span>
+      <span class="arrow">→</span>
+      <span class="step">Edit and save</span>
+      <span class="arrow">→</span>
+      <span class="step">Attach files (on save)</span>
+    </div>
+    <ol>
+      <li>The student opens the dashboard and browses stored materials, optionally filtering by type.</li>
+      <li>Tapping a card opens details. Progress can be changed immediately without entering the form.</li>
+      <li>Edit is used for title, type, notes, due date, and attachments. New files are queued until Save.</li>
+      <li>The student can add a new material from the dashboard floating action button. Due date defaults to tomorrow.</li>
+    </ol>
+
+    <h2>5. Scope</h2>
+    <p>The following are intentional limits, not unfinished promises:</p>
+    <ul>
+      <li>No user accounts, network API, or cloud backup.</li>
+      <li>Due date cannot be cleared; every material has a deadline.</li>
+      <li>No reminder notifications and no sort-by-due-date.</li>
+      <li>The Custom filter groups all custom names together rather than listing each unique name.</li>
+      <li>No dark theme and no Material You dynamic color.</li>
+    </ul>
+
+    <h2>6. From brief to implementation</h2>
+    <p>
+      The starting brief specified a Kotlin Compose app with Room, MVVM, Navigation 3, a material
+      dashboard, add/edit/details, and a filter for assignments versus activities. That core is in place.
+    </p>
+    <p>
+      Beyond the brief, the project added Exercise, Project, and Custom types; progress tracking;
+      date-and-time deadlines with overdue and due-soon coloring; on-device attachments with type and
+      size checks; and adaptive navigation. Unit tests cover attachment constraints and due-date status
+      coloring.
+    </p>
+
+    <h2>7. Talking points for review</h2>
+    <ul>
+      <li>Why local-only storage: privacy, no backend cost, and files that stay with the device.</li>
+      <li>Why MVVM and a repository: UI never talks to Room or the filesystem directly; delete is consistent (files then row).</li>
+      <li>Why attachments are copied: content URIs from pickers are temporary; a private copy plus FileProvider is a durable open path.</li>
+      <li>Why filter in the ViewModel: the list is small; keeping filter in memory avoids extra queries and keeps Room as a simple CRUD store.</li>
+      <li>What we would add next if the course allowed it: reminders, sort by due date, and optional backup — currently out of scope.</li>
+    </ul>
+
+    <footer class="doc">
+      TrackMat — Justin Carl Encio and Armani Dapar — Android / Kotlin student project — November 2026
+    </footer>
+  </article>
+</body>
+</html>

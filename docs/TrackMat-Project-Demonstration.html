@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TrackMat — Project Demonstration</title>
+  <style>
+    :root {
+      --navy: #172b4d;
+      --blue: #0079bf;
+      --muted: #5e6c84;
+      --line: #dfe1e6;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f4f5f7;
+      color: var(--navy);
+      font-family: "Segoe UI", Calibri, "Liberation Sans", Arial, sans-serif;
+    }
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 12mm;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14mm 16mm 16mm;
+      page-break-after: always;
+    }
+    .sheet:last-child { page-break-after: auto; margin-bottom: 0; }
+    .label {
+      font-size: 14pt;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin: 0 0 10mm;
+    }
+    img.phone {
+      display: block;
+      max-width: 92mm;
+      max-height: 220mm;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(9, 30, 66, 0.22);
+    }
+    .foot {
+      margin-top: 10mm;
+      font-size: 9pt;
+      color: var(--muted);
+    }
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+    @media print {
+      html, body { background: #fff; }
+      .sheet {
+        width: auto;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="sheet">
+    <p class="label">Dashboard</p>
+    <img class="phone" src="demo-screens/01-dashboard.jpg" alt="Dashboard" />
+    <p class="foot">TrackMat — Justin Carl Encio and Armani Dapar</p>
+  </section>
+  <section class="sheet">
+    <p class="label">Filter</p>
+    <img class="phone" src="demo-screens/02-filter.jpg" alt="Filter" />
+    <p class="foot">TrackMat — Justin Carl Encio and Armani Dapar</p>
+  </section>
+  <section class="sheet">
+    <p class="label">Details</p>
+    <img class="phone" src="demo-screens/03-details.jpg" alt="Details" />
+    <p class="foot">TrackMat — Justin Carl Encio and Armani Dapar</p>
+  </section>
+  <section class="sheet">
+    <p class="label">Add</p>
+    <img class="phone" src="demo-screens/04-add.jpg" alt="Add Material" />
+    <p class="foot">TrackMat — Justin Carl Encio and Armani Dapar</p>
+  </section>
+  <section class="sheet">
+    <p class="label">Edit</p>
+    <img class="phone" src="demo-screens/05-edit.jpg" alt="Edit Material" />
+    <p class="foot">TrackMat — Justin Carl Encio and Armani Dapar</p>
+  </section>
+</body>
+</html>
